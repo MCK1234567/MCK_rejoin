@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mck-rejoin
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mck-rejoin-db
+          property: connectionString
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: ENROLL_TOKEN
+        generateValue: true
+      - key: MAX_DEVICES
+        value: "100"
+databases:
+  - name: mck-rejoin-db
+    plan: basic-256mb
